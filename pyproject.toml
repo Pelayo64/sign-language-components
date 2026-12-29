@@ -1,0 +1,77 @@
+[project]
+name = "sign-components"
+version = "0.1.0"
+description = "Which components of a sign do RGB and keypoint models rely on?"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "matplotlib>=3.10.3",
+    "mediapipe>=1.5.0",
+    "numpy>=2.3.1",
+    "opencv-contrib-python>=4.11",
+    "torch>=2.8.0",
+    "torchvision>=0.23.0",
+    "tqdm>=4.67.1",
+]
+
+[dependency-groups]
+dev = [
+    "bandit>=1.9.4",
+    "black>=26.3.1",
+    "complexipy>=5.4.1",
+    "flake8>=7.3.0",
+    "flake8-pyproject>=1.2.4",
+    "isort>=8.0.1",
+    "mypy>=2.1.0",
+    "pylint>=4.0.5",
+    "pytest>=9.0.3",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.15.12",
+]
+
+# PyPI only has CPU wheels for Windows, so the CUDA ones come from PyTorch. Use cu126
+# instead of cu130 with a GTX 10xx or older GPU
+[tool.uv.sources]
+torch = [{ index = "pytorch-cuda", marker = "sys_platform == 'win32'" }]
+torchvision = [{ index = "pytorch-cuda", marker = "sys_platform == 'win32'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cuda"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+addopts = "--cov=src --cov-report=term-missing"
+
+[tool.coverage.run]
+omit = ["src/main.py"]
+
+[tool.black]
+line-length = 88
+target-version = ["py312"]
+
+[tool.isort]
+profile = "black"
+
+[tool.flake8]
+max-line-length = 88
+ignore = ["E203", "W503"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+check_untyped_defs = true
+
+[tool.pylint.main]
+extension-pkg-allow-list = ["cv2"]
+
+[tool.pylint.typecheck]
+generated-members = ["cv2.*"]
+
+[tool.pylint.design]
+max-args = 7
+max-positional-arguments = 7
+max-attributes = 12
+max-locals = 20
+min-public-methods = 1

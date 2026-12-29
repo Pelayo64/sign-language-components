@@ -1,0 +1,7 @@
+modality,protocol,component,n_folds,value_mean,value_std
+pose,retrain,handshape,5,0.4376,0.0287
+pose,retrain,location,5,0.1941,0.0145
+pose,retrain,movement,5,0.3208,0.0130
+pose,test-only,handshape,5,0.5707,0.0166
+pose,test-only,location,5,0.2010,0.0241
+pose,test-only,movement,5,0.1902,0.0109

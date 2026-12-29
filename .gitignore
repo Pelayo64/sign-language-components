@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.*_cache/
+.coverage
+/data/
+/weights/*
+!/weights/.gitkeep
+/results/**/*.json
+/images/results/training/
+/images/results/synthetic/training/
+/*.pdf
+/.libs/
+/results/logs/
+# They show the signers of LSA64, which has its own license
+/images/results/preview_*.png
