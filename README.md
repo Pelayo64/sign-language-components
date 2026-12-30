@@ -10,21 +10,33 @@ Every component is removed separately from the input. With 3 components there ar
 
 ## Results
 
-Accuracy on signers never seen in training (mean ± standard deviation over 5 folds, 3 seeds each). Every model is trained and tested with the same components.
+Accuracy on signers never seen in training (mean ± standard deviation over 5 folds). Keypoint models use 3 seeds and video models 1. Every model is trained and tested with the same components. Chance is 1.6%.
 
 | Kept components | Keypoints (%) | Video (%) |
 |---|---|---|
-| `HLM` (full sign) | 98.3 ± 1.6 | in progress |
-| `HM` (no location) | 98.3 ± 1.3 | in progress |
-| `HL` (no movement) | 88.8 ± 1.9 | in progress |
-| `LM` (no handshape) | 85.2 ± 3.3 | in progress |
-| `H` | 82.8 ± 2.2 | in progress |
-| `M` | 63.1 ± 1.9 | in progress |
-| `L` | 47.2 ± 3.6 | in progress |
-| `none` | 3.1 ± 0.1 | in progress |
-| `HLM-shuffled` | 97.7 ± 1.3 | in progress |
+| `HLM` (full sign) | 98.3 ± 1.6 | 99.2 ± 1.5 |
+| `HM` (no location) | 98.3 ± 1.3 | 99.3 ± 0.6 |
+| `HL` (no movement) | 88.8 ± 1.9 | 89.2 ± 1.8 |
+| `LM` (no handshape) | 85.2 ± 3.3 | 92.9 ± 2.1 |
+| `H` | 82.8 ± 2.2 | 86.9 ± 1.6 |
+| `M` | 63.1 ± 1.9 | 69.3 ± 1.9 |
+| `L` | 47.2 ± 3.6 | 45.8 ± 3.1 |
+| `none` | 3.1 ± 0.1 | 3.9 ± 0.6 |
+| `HLM-shuffled` | 97.7 ± 1.3 | 97.7 ± 1.8 |
 
-For keypoints, **handshape contributes the most** (Shapley value of 43.8 accuracy points), followed by movement (32.1) and location (19.4). Location is informative on its own but redundant when the other two are present. All the numbers are in [`results/`](results).
+Shapley values share the accuracy among the components (accuracy points):
+
+| Component | Keypoints | Video |
+|---|---|---|
+| Handshape | 43.8 ± 2.9 | 42.0 ± 1.3 |
+| Movement | 32.1 ± 1.3 | 35.1 ± 1.1 |
+| Location | 19.4 ± 1.5 | 18.2 ± 1.7 |
+
+- **Both models rank the components in the same order**: handshape, movement and location.
+- **Location is redundant**: it is informative on its own, but removing it and training again does not reduce the accuracy of either model.
+- **The video model recognises the recording session**: its errors almost never mix signs of the two sessions, so part of its accuracy may come from the background and not from the sign.
+
+All the numbers, also those of the `test-only` protocol, are in [`results/`](results). In `summary.csv`, `nan` in the cross-session columns means that some fold had no errors, so the rate is undefined.
 
 ## Documentation
 
@@ -111,7 +123,8 @@ Results of this check (keypoint model, one fold, one seed) are in `docs/syntheti
 ## Limitations
 
 - Removing movement also removes the changes of handshape and location during the sign.
-- In video, removing location also removes the background, which differs between signs 1-23 and 24-64.
+- In video, removing location also removes the background, which differs between signs 1-23 and 24-64. Even so, `H` rarely confuses both groups, so the hand crops may still reveal the session.
+- Video models have one seed and keypoint models three. The architecture and the pretraining also differ, so the comparison does not isolate the type of input.
 - No condition hides whether a sign uses one or two hands, so `none` can be above chance.
 - The dataset has 10 signers: differences of a few points between conditions may be noise.
 

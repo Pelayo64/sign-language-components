@@ -221,7 +221,7 @@ No se refleja la imagen, porque cambiaría la mano con la que se hace el signo.
 
 - **Accuracy:** porcentaje de clips acertados.
 - **Macro F1:** media del F1 de las 64 clases. Baja si algunos signos van muy mal aunque la media sea buena.
-- **Errores entre sesiones:** porcentaje de los fallos que confunden un signo del 1 al 23 con uno del 24 al 64. Las sesiones tienen fondos distintos, así que un valor casi nulo solo en vídeo sugiere que ese modelo usa el fondo.
+- **Errores entre sesiones:** porcentaje de los fallos que confunden un signo del 1 al 23 con uno del 24 al 64. Las sesiones tienen fondos distintos, así que un valor casi nulo solo en vídeo sugiere que ese modelo usa el fondo. Si una partición no tiene ningún error, no se puede calcular y sale `nan`.
 
 Primero se promedian las semillas y después se calculan la media y la desviación entre las 5 particiones. La desviación indica cuánto cambia el resultado al cambiar de personas.
 

@@ -4,7 +4,7 @@ Cómo funciona cada parte del código: [GUIA_TECNICA.md](GUIA_TECNICA.md).
 
 ## Resumen y estado
 
-El código está completo y **ya hay resultados del modelo de puntos con signos reales**. Los modelos de vídeo se están entrenando en el DGX.
+El código está completo y **los dos modelos están entrenados y evaluados con signos reales**. En los dos, la forma de la mano es lo que más aporta, seguida del movimiento y de la posición.
 
 | Parte | Estado |
 | --- | --- |
@@ -12,7 +12,7 @@ El código está completo y **ya hay resultados del modelo de puntos con signos 
 | Descarga y extracción | Hechas en el DGX |
 | Comprobación con signos artificiales | Hecha para el modelo de puntos |
 | Instalación en el DGX | Hecha, con la GPU en marcha |
-| Entrenar los modelos | Puntos: 135 de 135. Vídeo: en marcha, 45 en total |
+| Entrenar los modelos | Hecho. Puntos: 135 de 135. Vídeo: 45 de 45 |
 
 ## Resultados del modelo de puntos
 
@@ -43,6 +43,58 @@ En el modelo de puntos, **la forma de la mano es el componente que más aporta**
 - **Hay efecto techo.** Con un 98,3 % queda poco margen para ver diferencias entre `HLM`, `HM` y `HLM-shuffled`.
 - **`L` incluye la postura del cuerpo.** Codos y hombros siguen visibles, así que no mide solo el lugar de la mano.
 - **Los errores entre sesiones no son fiables con `HLM`.** Hay muy pocos fallos y el porcentaje varía mucho (73 % ± 37).
+
+## Resultados del modelo de vídeo
+
+Son medias de 5 particiones con personas no vistas y una semilla.
+
+| Condición | `retrain` (%) | `test-only` (%) |
+| --- | --- | --- |
+| `HLM` | 99,2 ± 1,5 | 99,2 ± 1,5 |
+| `HM` | 99,3 ± 0,6 | 41,0 ± 6,1 |
+| `HLM-shuffled` | 97,7 ± 1,8 | 73,3 ± 3,8 |
+| `LM` | 92,9 ± 2,1 | 21,3 ± 6,9 |
+| `HL` | 89,2 ± 1,8 | 59,7 ± 3,6 |
+| `H` | 86,9 ± 1,6 | 14,2 ± 1,8 |
+| `M` | 69,3 ± 1,9 | 2,0 ± 0,5 |
+| `L` | 45,8 ± 3,1 | 7,8 ± 1,2 |
+| `none` | 3,9 ± 0,6 | 1,6 ± 0,1 |
+
+| Valor de Shapley (puntos de acierto) | `retrain` | `test-only` |
+| --- | --- | --- |
+| Forma | 42,0 ± 1,3 | 45,3 ± 1,9 |
+| Movimiento | 35,1 ± 1,1 | 20,0 ± 1,7 |
+| Posición | 18,2 ± 1,7 | 32,3 ± 1,9 |
+
+- **La posición también es redundante en el vídeo.** Sin ella y reentrenando acierta un 99,3 %, frente al 99,2 % del signo completo.
+- **El modelo de vídeo usa el orden, pero puede aprender sin él.** Al reentrenar con los fotogramas desordenados baja 1,4 puntos; si se desordenan solo al probar, cae al 73,3 %. El modelo de puntos se queda en el 95,7 %.
+- **En `test-only` la posición sube a 32,3 puntos.** No debe leerse solo como importancia: quitarla cambia mucho la imagen, porque también desaparecen el cuerpo y el fondo.
+
+## Comparación de los dos modelos
+
+| Valor de Shapley en `retrain` | Puntos | Vídeo |
+| --- | --- | --- |
+| Forma | 43,8 ± 2,9 | 42,0 ± 1,3 |
+| Movimiento | 32,1 ± 1,3 | 35,1 ± 1,1 |
+| Posición | 19,4 ± 1,5 | 18,2 ± 1,7 |
+
+**El orden de los componentes es el mismo.** Las diferencias entre modelos son de 1 a 3 puntos y el vídeo tiene una sola semilla, así que no sacamos conclusiones de ellas.
+
+### El vídeo reconoce la sesión de grabación
+
+Porcentaje de los errores que confunden signos de sesiones distintas, en `retrain`:
+
+| Condición | Puntos | Vídeo |
+| --- | --- | --- |
+| `LM` | 34,8 ± 9,0 | 2,7 ± 4,2 |
+| `HL` | 43,8 ± 9,0 | 1,3 ± 2,1 |
+| `H` | 42,3 ± 6,2 | 4,6 ± 3,8 |
+| `L` | 25,8 ± 8,4 | 0,8 ± 1,1 |
+| `M` | 44,7 ± 4,5 | 43,2 ± 3,9 |
+
+Salvo en `M`, el vídeo casi nunca confunde las dos sesiones, y los puntos sí. Es un indicio claro de que el vídeo reconoce la sesión, seguramente por el fondo o la luz, así que parte de su acierto puede no venir del signo. Ocurre incluso en `H`, donde se quita el fondo: una explicación posible, que no hemos comprobado, es que el recorte de la mano arrastra un poco.
+
+**Por qué hay `nan` en `results/summary.csv`:** en `HLM` y `HM` el vídeo no cometió ningún error en al menos una partición. Sin errores, este porcentaje no se puede calcular. El acierto, el F1 y los valores de Shapley no se ven afectados.
 
 ## Pregunta de investigación
 
@@ -146,7 +198,7 @@ Modelo de puntos, partición 0, una semilla y 640 clips de test. **Estos número
 | El recorte cortaba la mano en signos amplios | Pasaba en el 18 % de los clips de los primeros 22 signos | Recorte de 1,3 veces la altura; en una muestra de 64 vídeos se sale en torno al 1 % de los fotogramas |
 | Si se perdían los pesos de un modelo, no se podía retomar | Revisión del código | Se vuelve a entrenar ese modelo |
 
-Las ablaciones en vídeo se han revisado a ojo en 5 clips reales, de una y de dos manos. No se ha entrenado todavía ningún modelo de vídeo.
+Las ablaciones en vídeo se han revisado a ojo en 5 clips reales, de una y de dos manos. Después se han entrenado los 45 modelos de vídeo.
 
 ## Ejecución en el DGX
 
@@ -163,7 +215,7 @@ bash scripts/server.sh setup
 | 2 | `data` | Descarga LSA64 y extrae puntos y clips (unos 15 GB) | 20-30 min, estimado | Porcentaje de manos detectadas e imágenes `preview_*.png` |
 | 3 | `pose` | Entrena los 135 modelos de puntos | Alrededor de media hora | Sin errores al terminar |
 | 4 | `time-video` | Entrena un modelo de vídeo | 29 min | La línea `real`, para calcular el total |
-| 5 | `video` | Entrena los modelos de vídeo que faltan de los 45 | Unas 21 h | 45 archivos `results/video_retrain_*.json` |
+| 5 | `video` | Entrena los modelos de vídeo que faltan de los 45 | Unas 14 h, estimado con la primera partición | 45 archivos `results/video_retrain_*.json` |
 | 6 | `report` | Crea tablas y figuras | Segundos | Archivos en `results/` e `images/results/` |
 
 - **Si se corta algo**, se repite el mismo comando: el trabajo terminado se salta.
@@ -176,7 +228,7 @@ bash scripts/server.sh setup
 
 1. Quitar el movimiento también elimina los cambios de forma y de posición durante el signo.
 2. «Forma» incluye la orientación de la palma. No las separamos.
-3. En vídeo, el recorte de la mano arrastra algo de fondo o de cara, y el cuadrado gris tapa parte del cuerpo. No equivale exactamente a lo que se hace en los puntos.
+3. En vídeo, el recorte de la mano arrastra algo de fondo o de cara, y el cuadrado gris tapa parte del cuerpo. No equivale exactamente a lo que se hace en los puntos, y puede delatar la sesión.
 4. Quitar la posición elimina también la distancia entre las dos manos.
 5. El color de los guantes solo ayuda al modelo de vídeo.
 6. Son 10 personas y 5 particiones: una diferencia de pocos puntos puede ser ruido.

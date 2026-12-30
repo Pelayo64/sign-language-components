@@ -5,3 +5,9 @@ pose,retrain,movement,5,0.3208,0.0130
 pose,test-only,handshape,5,0.5707,0.0166
 pose,test-only,location,5,0.2010,0.0241
 pose,test-only,movement,5,0.1902,0.0109
+video,retrain,handshape,5,0.4199,0.0125
+video,retrain,location,5,0.1823,0.0168
+video,retrain,movement,5,0.3506,0.0105
+video,test-only,handshape,5,0.4531,0.0188
+video,test-only,location,5,0.3225,0.0187
+video,test-only,movement,5,0.2000,0.0172
