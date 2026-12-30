@@ -32,6 +32,10 @@ Shapley values share the accuracy among the components (accuracy points):
 | Movement | 32.1 ± 1.3 | 35.1 ± 1.1 |
 | Location | 19.4 ± 1.5 | 18.2 ± 1.7 |
 
+![Shapley values of handshape, location and movement for both models](images/results/shapley_retrain.png)
+
+*Contribution of each component when the models are trained again (`pose` is the keypoint model). Every dot is a fold.*
+
 - **Both models rank the components in the same order**: handshape, movement and location.
 - **Location is redundant**: it is informative on its own, but removing it and training again does not reduce the accuracy of either model.
 - **The video model recognises the recording session**: its errors almost never mix signs of the two sessions, so part of its accuracy may come from the background and not from the sign.
@@ -185,6 +189,7 @@ tests/                   # Fast tests, without downloads
 docs/guia/               # Technical guide and report (in Spanish)
 docs/synthetic/          # Results of the sanity check
 results/                 # Tables with the metrics and the Shapley values
+images/results/          # Figures of the results
 ```
 
 ## References

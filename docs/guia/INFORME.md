@@ -78,7 +78,27 @@ Son medias de 5 particiones con personas no vistas y una semilla.
 | Movimiento | 32,1 ± 1,3 | 35,1 ± 1,1 |
 | Posición | 19,4 ± 1,5 | 18,2 ± 1,7 |
 
+![Valores de Shapley con retrain: forma 0,44 y 0,42, posición 0,19 y 0,18, movimiento 0,32 y 0,35 en puntos y vídeo](../../images/results/shapley_retrain.png)
+
+*Lo que aporta cada componente al reentrenar. En todas las figuras, azul es el modelo de puntos (`pose`) y naranja el de vídeo; cada punto gris es una partición y la línea, la desviación.*
+
 **El orden de los componentes es el mismo.** Las diferencias entre modelos son de 1 a 3 puntos y el vídeo tiene una sola semilla, así que no sacamos conclusiones de ellas.
+
+![Acierto de las 9 condiciones con retrain en los dos modelos](../../images/results/accuracy_retrain.png)
+
+*Acierto al reentrenar con cada condición. `HM` llega a la altura de `HLM`: la posición es redundante. Con un solo componente, la forma (`H`) queda muy por encima del movimiento (`M`) y de la posición (`L`).*
+
+### Qué cambia si no se reentrena
+
+![Acierto de las 9 condiciones con test-only en los dos modelos](../../images/results/accuracy_test-only.png)
+
+*Los mismos cambios, aplicados solo al probar. Casi todo cae, y el vídeo más que los puntos en `HM`, `H` y `HLM-shuffled`.*
+
+![Valores de Shapley con test-only en los dos modelos](../../images/results/shapley_test-only.png)
+
+*La forma sigue siendo lo que más aporta, pero en el vídeo la posición adelanta al movimiento. El orden de los otros dos componentes depende del protocolo.*
+
+Comparar las dos parejas de figuras muestra por qué el resultado principal es `retrain`: con `test-only`, `H` en vídeo se queda en un 14,2 %, aunque la forma sola contiene información para un 86,9 %.
 
 ### El vídeo reconoce la sesión de grabación
 
@@ -92,7 +112,7 @@ Porcentaje de los errores que confunden signos de sesiones distintas, en `retrai
 | `L` | 25,8 ± 8,4 | 0,8 ± 1,1 |
 | `M` | 44,7 ± 4,5 | 43,2 ± 3,9 |
 
-Salvo en `M`, el vídeo casi nunca confunde las dos sesiones, y los puntos sí. Es un indicio claro de que el vídeo reconoce la sesión, seguramente por el fondo o la luz, así que parte de su acierto puede no venir del signo. Ocurre incluso en `H`, donde se quita el fondo: una explicación posible, que no hemos comprobado, es que el recorte de la mano arrastra un poco.
+Salvo en `M`, el vídeo casi nunca confunde las dos sesiones, y los puntos sí. Es un indicio claro de que el vídeo reconoce la sesión, seguramente por el fondo o la luz, así que parte de su acierto puede no venir del signo. Ocurre incluso en `H`, donde se quita el fondo: una explicación probable es que el recorte de la mano arrastra un poco. En los 4 clips de prueba (`preview`) se ve un trozo de pared junto a la mano, blanquecino en los signos 1 y 20 y verdoso en los signos 30 y 50. Es un indicio, no una demostración: para confirmarlo habría que quitar ese resto y volver a entrenar.
 
 **Por qué hay `nan` en `results/summary.csv`:** en `HLM` y `HM` el vídeo no cometió ningún error en al menos una partición. Sin errores, este porcentaje no se puede calcular. El acierto, el F1 y los valores de Shapley no se ven afectados.
 

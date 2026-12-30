@@ -197,6 +197,24 @@ En los dos modelos:
 - **Label smoothing de 0,1:** el objetivo no es 100 % para la clase correcta, sino algo menos. Evita que el modelo se confíe demasiado.
 - **Precisión mixta en GPU:** parte de los cálculos usa 16 bits para ir más rápido y gastar menos memoria.
 
+### Cómo leer las curvas de entrenamiento
+
+Cada entrenamiento dibuja la pérdida (izquierda) y el acierto (derecha) en cada época. Azul son las personas de entrenamiento y naranja, las de validación. Los tres ejemplos son de la partición 0 y la semilla 0.
+
+![Curvas del modelo de puntos con el signo completo](imagenes/curvas_puntos_HLM.png)
+
+*Puntos, `HLM`. Aprende casi todo en las 10 primeras épocas. La validación se queda cerca del 97 % y el entrenamiento se para en la época 55 de 80.*
+
+![Curvas del modelo de vídeo con el signo completo](imagenes/curvas_video_HLM.png)
+
+*Vídeo, `HLM`. Gracias al preentrenamiento, la validación ya está por encima del 90 % tras la primera época. Agota las 20 épocas.*
+
+![Curvas del modelo de vídeo cuando solo ve la posición](imagenes/curvas_video_L.png)
+
+*Vídeo, `L`. Ejemplo de sobreajuste: el entrenamiento llega casi al 99 %, pero la validación no pasa del 48 %. La pérdida de validación no mejora desde la época 4, así que se para en la 8 (paciencia de 4) y se recuperan los pesos de la 4.*
+
+La pérdida no baja hasta cero ni acertando todo: con label smoothing de 0,1 y 64 clases, su mínimo es 0,73.
+
 ### Aumento de datos (`src/data/datasets.py`)
 
 Solo se aplica al entrenar, y el mismo cambio a todo el clip para no crear movimientos falsos.
@@ -232,6 +250,12 @@ Reparte el acierto total entre los tres componentes de forma justa. Para cada un
 ```math
 \phi_H = \tfrac{1}{3}\,[v(H) - v(\varnothing)] + \tfrac{1}{6}\,[v(HL) - v(L)] + \tfrac{1}{6}\,[v(HM) - v(M)] + \tfrac{1}{3}\,[v(HLM) - v(LM)]
 ```
+
+### Resultado real
+
+![Valores de Shapley de los dos modelos con retrain](../../images/results/shapley_retrain.png)
+
+*Forma, posición y movimiento en los dos modelos (azul, puntos; naranja, vídeo). Las tres barras de un mismo color suman `HLM` menos `none`: 95,3 puntos en ambos. La interpretación está en el [informe](INFORME.md).*
 
 ### Ejemplo con números inventados
 
